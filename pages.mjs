@@ -10,6 +10,6 @@ for(const file of readdirSync('dist',{recursive:true})){
   source=source.replace(/((?:href|src)=")\/(?!\/)/g,'$1'+prefix+'/')
   if(file==='archive.js')source=source.replaceAll("'/lessons'","'"+prefix+"/lessons'").replace("href='/'","href='"+prefix+"/'").replace("fetch('/archive.json')","fetch('"+prefix+"/archive.json')")
   if(file.endsWith('.html'))source=source.replace('<head>','<head><meta name="referrer" content="no-referrer">').replaceAll('<code>/','<code>'+prefix+'/')
- }else source=source.replace(/\/(archive\.json|entries\/|experiments\/|template\.md|SKILL\.md)/g,prefix+'/$1')
+ }else if(file==='llms.txt')source=source.replace(/\/(index\.json|contribution\.json|experiment\.md|archive\.json|entries\/|experiments\/|template\.md|SKILL\.md)/g,prefix+'/$1')
  writeFileSync(path,source)
 }

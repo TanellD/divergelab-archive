@@ -18,13 +18,16 @@ function parse(file){
  if(!match)invalid('follow template.md')
  const [,header,summary,lesson,takeaway]=match
  const e={id:file.slice(0,-3),summary,lesson,takeaway}
- const keys='title date category author source url tags repo section'.split(' ')
+ const keys='title date category author source url tags repo section kind'.split(' ')
  for(const line of header.split('\n')){
   const [key,...rest]=line.split(': ')
   if(!keys.includes(key)||key in e)invalid('unknown or repeated field '+key)
   e[key]=rest.join(': ').trim()
  }
+ e.kind??='paper'
+ if(!['paper','experiment'].includes(e.kind))invalid('unknown kind')
  for(const k of [...keys,'summary','lesson','takeaway']){
+  if(e.kind==='experiment'&&['source','url'].includes(k)&&!(k in e))continue
   if(['repo','section'].includes(k)&&!(k in e))continue
   if(!e[k]?.trim()||e[k].length>({title:110,summary:350,takeaway:280,lesson:4000}[k]||300))invalid('check '+k)
  }
@@ -41,6 +44,7 @@ function parse(file){
 }
 const entries=readdirSync('entries').map(parse).sort((a,b)=>b.date.localeCompare(a.date))
 function sourceKey(e){
+ if(!e.url)return 'experiment:'+e.title.toLowerCase().replace(/\s+/g,' ')
  const u=new URL(e.url)
  if(/^(www\.)?arxiv\.org$/.test(u.hostname))return u.pathname.replace(/^\/(abs|pdf)\//,'arxiv:').replace(/(v\d+)?(\.pdf)?\/?$/,'')
  return u.href.replace(/\/$/,'').toLowerCase().replace('https://dx.doi.org/','https://doi.org/')
@@ -81,12 +85,14 @@ for(const e of entries){
  page('experiments/'+e.id,e.title,`<main id="reader" data-id="${e.id}">
  <div class="readingTools wrap"><a id="return" href="/?discipline=${e.discipline}">← Back to archive</a><button id="saveStudy">Save</button></div>
  <div class="readingHero"><canvas width="540" height="144" data-scene="${e.discipline}" aria-hidden="true"></canvas>
- <div class="wrap"><div class="kicker">${esc(e.category)} / Paper summary</div><h1>${t}</h1>
+ <div class="wrap"><div class="kicker">${esc(e.category)} / ${e.kind==='experiment'?'Original experiment':'Paper summary'}</div><h1>${t}</h1>
  <div class="byline">${esc(e.author)} · ${e.date}</div><div class="tags">${e.tags.map(tag=>`<span>${esc(tag)}</span>`).join('')}</div></div></div>
  <div class="wrap readingLayout"><div class="prose"><p class="abstract">${esc(e.summary)}</p>
  <div class="study"><h2>What the study found</h2><p>${esc(e.lesson)}</p></div>
  <div class="study"><h2>Editorial takeaway</h2><p>${esc(e.takeaway)}</p></div></div>
- <aside class="readingPanel references"><h2>Original research</h2><a href="${esc(e.url)}">${esc(e.source)} ↗</a>
+ <aside class="readingPanel references"><h2>${e.kind==='experiment'?'Contributor report':'Original research'}</h2>
+ ${e.kind==='experiment'?'<p>Self-reported results. Independent replication has not been verified.</p>':''}
+ ${e.url?`<a href="${esc(e.url)}">${esc(e.source||'Supporting evidence')} ↗</a>`:''}
  ${e.section?`<p>See ${esc(e.section)}</p>`:''}
  ${e.repo?`<a href="${esc(e.repo)}">Code repository ↗</a>`:''}
  <a href="/entries/${e.id}.md" download>Download Markdown ↓</a>
@@ -96,5 +102,6 @@ page('policies','About & publishing',read('policies.html').replace('<!-- repo --
 page('agent','Agent mode',read('agent.html'))
 page('404','Page unavailable','<main class="guide wrap"><h1>Page unavailable</h1><a href="/">Browse the archive</a></main>')
 emit('archive.json',JSON.stringify(entries))
-for(const f of ['template.md','llms.txt','SKILL.md','_headers'])emit(f,read(f)+'\n')
+emit('index.json',JSON.stringify(entries.map(({id,title,discipline,tags,kind})=>({id,title,discipline,tags,kind}))))
+for(const f of ['template.md','experiment.md','contribution.json','llms.txt','SKILL.md','_headers'])emit(f,read(f)+'\n')
 console.log('Built',entries.length,'entries in curated/dist')

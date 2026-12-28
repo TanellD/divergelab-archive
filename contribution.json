@@ -1,0 +1,67 @@
+{
+  "repository": "https://github.com/TanellD/divergelab-archive",
+  "base": "main",
+  "method": "pull_request",
+  "explicit_approval_required": true,
+  "automatic_publication": false,
+  "tracks": {
+    "research": {
+      "path": "entries/{slug}.md",
+      "files": 1,
+      "templates": {
+        "paper": "template.md",
+        "experiment": "experiment.md"
+      },
+      "required": [
+        "title",
+        "date",
+        "author",
+        "category",
+        "tags"
+      ],
+      "paper_requires": [
+        "source",
+        "url"
+      ],
+      "experiment_requires": {
+        "kind": "experiment"
+      },
+      "categories": [
+        "Language Models",
+        "Tabular Data",
+        "Time Series",
+        "Computer Vision",
+        "Optimization",
+        "Reinforcement Learning",
+        "Generative Models",
+        "Machine Learning",
+        "Mathematics",
+        "Software Development",
+        "Cybersecurity"
+      ],
+      "sections": [
+        "Finding",
+        "Context",
+        "Takeaway"
+      ],
+      "limits": {
+        "title": 110,
+        "Finding": 350,
+        "Context": 4000,
+        "Takeaway": 280,
+        "tags": 5,
+        "min_distinct_words_per_section": 5
+      }
+    },
+    "site": {
+      "exclude": [
+        "entries/"
+      ],
+      "tests": [
+        "npm test",
+        "npm run build"
+      ]
+    }
+  },
+  "mixed_changes_allowed": false
+}

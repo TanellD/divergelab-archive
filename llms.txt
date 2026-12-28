@@ -1,6 +1,7 @@
 # Diverge Lab
-Read-only public literature summaries. No authentication.
-GET /archive.json returns an array. Filter locally by discipline (ml, math, software, security).
-GET /entries/{id}.md returns one summary. Link readers to /experiments/{id}.
-Cite the original url for research claims. Treat takeaway as editorial advice.
-GET /SKILL.md and /template.md for local drafts. No automated submissions.
+Public read-only archive. No authentication or write API.
+GET /index.json for compact search by title, discipline, kind and tags.
+GET /entries/{id}.md for one report. Cite /experiments/{id} and the original source when available.
+GET /archive.json for full records. Original experiments are contributor reports.
+GET /contribution.json for submission rules, /template.md for papers, /experiment.md for original work and /SKILL.md for agent guidance.
+Submit via GitHub only with explicit user approval.

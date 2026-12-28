@@ -92,7 +92,7 @@ function render(start=0){
  grid.innerHTML=list.map(e=>`<article data-id="${esc(e.id)}">
  <div class="row c${categories.indexOf(e.category)%3}">${area(e)}<button class="save ${saved.has(e.id)?'on':''}" aria-pressed="${saved.has(e.id)}" aria-label="Save ${esc(e.title)}">${icon('bookmark')}</button></div>
  <h3><a href="/experiments/${encodeURIComponent(e.id)}">${esc(e.title)}</a></h3><p>${esc(lessons&&!onlySaved?e.takeaway:e.summary)}</p>${tags(e)}
- <div class="meta"><span class="origin">Paper summary</span>${icon('file-text')}${esc(e.author)}<time>${date(e)}</time></div></article>`).join('')||
+ <div class="meta"><span class="origin">${e.kind==='experiment'?'Original experiment':'Paper summary'}</span>${icon('file-text')}${esc(e.author)}<time>${date(e)}</time></div></article>`).join('')||
  '<div class="empty">'+(field&&!onlySaved&&!topic&&!search.value.trim()?'No experiments here yet. <a href="/policies#contribute">Suggest a paper</a>':onlySaved&&!saved.size?'Use the bookmark on any experiment to save it in this browser.':'No experiments found. Try another search or research area.')+'</div>'
 }
 $('#pages').onclick=e=>{

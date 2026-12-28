@@ -1,0 +1,51 @@
+name: Classify contributions
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+    branches: [main]
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: labels-${{ github.event.number }}
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # Read public metadata only. Never check out or execute PR content here.
+      - name: Apply path labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+        run: |
+          python3 - <<'PY'
+          import os, json, subprocess, re, urllib.parse
+          repo='repos/'+os.environ['GITHUB_REPOSITORY']
+          number=os.environ['PR']
+          def api(path,*args):
+              return subprocess.check_output(['gh','api',repo+path,*args])
+          meta=json.loads(api('/pulls/'+number))
+          pages=json.loads(api('/pulls/'+number+'/files?per_page=100','--paginate','--slurp'))
+          files=[f for page in pages for f in page]
+          labels=set()
+          site=False
+          for f in files:
+              for path in {f['filename'], f.get('previous_filename',f['filename'])}:
+                  if path.startswith('entries/'):
+                      labels.add('research:new' if f['status']=='added' else 'research:correction')
+                      continue
+                  site=True
+                  if path in ('SKILL.md','llms.txt','agent.html','contribution.json','experiment.md','template.md'): labels.add('agent')
+                  elif path.endswith(('.css','.svg','scene.js')): labels.add('design')
+                  elif path.endswith('.md'): labels.add('documentation')
+                  else: labels.add('code:bug' if re.match(r'^(fix|bugfix|bug)\b',meta['title'],re.I) else 'code:feature')
+          if site and any(l.startswith('research:') for l in labels): labels.add('split required')
+          managed={'research:new','research:correction','code:feature','code:bug','design','documentation','agent','split required'}
+          existing={l['name'] for l in meta['labels']}
+          endpoint='/issues/'+number+'/labels'
+          for label in (existing & managed)-labels:
+              api(endpoint+'/'+urllib.parse.quote(label,safe=''),'-X','DELETE')
+          if labels-existing:
+              api(endpoint,'-X','POST',*[v for label in labels-existing for v in ('-f','labels[]='+label)])
+          PY

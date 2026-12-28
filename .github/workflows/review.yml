@@ -15,7 +15,8 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Read the proposed Markdown without checking out contributor code
+      - name: Classify paths and check research using trusted rules
+        id: classify
         env:
           NUMBER: ${{ github.event.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -23,4 +24,11 @@ jobs:
           git fetch --no-tags origin "refs/pull/$NUMBER/head"
           test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
           node validate-pr.mjs HEAD "$HEAD_SHA"
-      - run: node test.mjs && node build.mjs
+      - name: Test site changes on an ephemeral runner without credentials
+        if: steps.classify.outputs.track == 'site'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: node test.mjs && node build.mjs && node pages.mjs
+        env:
+          ARCHIVE_REPO: ${{ github.repository }}
