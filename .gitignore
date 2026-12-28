@@ -1,0 +1,7 @@
+dist/
+.check-*/
+.env*
+node_modules/
+.divergelab/
+*.sqlite*
+*.log

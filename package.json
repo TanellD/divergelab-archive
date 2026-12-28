@@ -1,0 +1,1 @@
+{"name":"divergelab-archive","private":true,"type":"module","scripts":{"build":"node build.mjs","start":"node build.mjs && node preview.mjs","test":"node test.mjs"}}
